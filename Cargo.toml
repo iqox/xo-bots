@@ -1,0 +1,17 @@
+[package]
+name = "xo-bots"
+version = "0.0.1"
+authors = ["iqox"]
+description = "Practice bots for xo servers"
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/iqox/xo-bots"
+edition = "2024"
+rust-version = "1.100"
+
+[dependencies]
+xo-server = { path = "../xo/crates/server" }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+xo-testing = { path = "../xo/crates/testing" }
