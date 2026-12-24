@@ -20,7 +20,7 @@ fn server() -> (TestServer, PlayerId, PlayerId) {
 fn enter(server: &mut TestServer, id: PlayerId, mode: &str) {
     let answer = server.run(id, &format!("/bots {mode}"));
     assert_eq!(answer, [format!("You are practicing {mode}")]);
-    server.ticks(2);
+    server.ticks(4);
     server.walk_to(id, ARENA.entrance());
     server.ticks(2);
 }
@@ -35,8 +35,14 @@ fn held(server: &TestServer, id: PlayerId) -> Option<u16> {
 }
 
 #[test]
-fn the_arena_is_built_when_the_server_starts() {
-    let (server, ..) = server();
+fn the_arena_is_built_when_someone_practices() {
+    let (mut server, ana, luis) = server();
+    let wall = |server: &TestServer| server.block_at([175, 100, 175]);
+    assert_ne!(wall(&server), Some("minecraft:stone_bricks"));
+    server.run(luis, "/bots sumo");
+    assert_eq!(server.run(luis, "/bots leave"), ["You left the arena"]);
+    enter(&mut server, ana, "sumo");
+    assert_eq!(rivals(&server).len(), 1);
     let block = |x, y, z| server.block_at([x, y, z]);
     assert_eq!(block(190, 99, 200), Some("minecraft:smooth_stone"));
     assert_eq!(block(200, 99, 200), Some("minecraft:polished_andesite"));
@@ -159,9 +165,11 @@ fn the_rules_only_touch_those_who_practice() {
     let (mut server, ana, luis) = server();
     let eva = server.join("Eva");
     server.attack(ana, luis);
+    assert_eq!(health(&server, luis), 20.0);
+    enter(&mut server, eva, "sumo");
+    server.attack(ana, luis);
     let hurt = health(&server, luis);
     assert!(hurt < 20.0);
-    enter(&mut server, eva, "sumo");
     enter(&mut server, ana, "midfight");
     server.attack(ana, eva);
     assert_eq!(health(&server, eva), 20.0);

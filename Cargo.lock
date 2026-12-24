@@ -2621,7 +2621,6 @@ dependencies = [
 name = "xo-bots"
 version = "0.0.1"
 dependencies = [
- "tokio",
  "xo-server",
  "xo-testing",
 ]

@@ -3,8 +3,8 @@ use std::sync::Arc;
 
 use xo_server::api::{
     Access, Argument, BlockBreak, BlockPlacement, Call, Caller, Combat, Command, Control, Damage,
-    Death, Decision, GameMode, ItemStack, Level, Module, Parameter, ParameterKind, PlayerControl,
-    PlayerId, PlayerProfile, PlayerView, Reply, Skin, Terrain,
+    Death, Decision, EditError, GameMode, ItemStack, Level, Module, Parameter, ParameterKind,
+    PlayerControl, PlayerId, PlayerProfile, PlayerView, Reply, Skin, Terrain,
 };
 
 use crate::arena::Arena;
@@ -19,8 +19,16 @@ const ORDERS: ParameterKind = ParameterKind::Choice {
 };
 
 #[derive(Debug)]
+enum Site {
+    Unused,
+    Loading(Vec<(PlayerId, Mode)>),
+    Built,
+}
+
+#[derive(Debug)]
 pub struct Bots {
     arena: Arena,
+    site: Site,
     skin: Arc<Skin>,
     rivals: BTreeMap<PlayerId, Rival>,
     known: BTreeMap<PlayerId, Brain>,
@@ -37,10 +45,52 @@ impl Bots {
     pub fn at(arena: Arena) -> Self {
         Self {
             arena,
+            site: Site::Unused,
             skin: skin(),
             rivals: BTreeMap::new(),
             known: BTreeMap::new(),
         }
+    }
+
+    fn admit(
+        &mut self,
+        level: &mut Control<'_, Self>,
+        id: PlayerId,
+        mode: Mode,
+    ) -> Result<(), EditError> {
+        match &mut self.site {
+            Site::Built => self.enter(level, id, mode),
+            Site::Loading(waiting) => {
+                waiting.retain(|(other, _)| *other != id);
+                waiting.push((id, mode));
+            }
+            Site::Unused => {
+                level.keep_loaded(self.arena.zone(), Self::open)?;
+                self.site = Site::Loading(vec![(id, mode)]);
+            }
+        }
+        Ok(())
+    }
+
+    fn open(&mut self, level: &mut Control<'_, Self>) {
+        level.set_combat(Combat::default());
+        if let Err(error) = self.arena.build(level) {
+            level.broadcast(error.to_string());
+        }
+        if let Site::Loading(waiting) = std::mem::replace(&mut self.site, Site::Built) {
+            for (id, mode) in waiting {
+                self.enter(level, id, mode);
+            }
+        }
+    }
+
+    fn stop_waiting(&mut self, id: PlayerId) -> bool {
+        let Site::Loading(waiting) = &mut self.site else {
+            return false;
+        };
+        let count = waiting.len();
+        waiting.retain(|(other, _)| *other != id);
+        waiting.len() < count
     }
 
     fn enter(&mut self, level: &mut Control<'_, Self>, id: PlayerId, mode: Mode) {
@@ -124,26 +174,14 @@ impl Module for Bots {
             return Err(Reply::failed("Choose sumo, midfight, or leave"));
         };
         if let Some(mode) = Mode::named(order) {
-            self.enter(level, id, mode);
+            self.admit(level, id, mode)
+                .map_err(|error| Reply::failed(error.to_string()))?;
             return Ok(vec![Reply::done(format!("You are practicing {order}"))]);
         }
-        if self.leave(level, id) {
+        if self.stop_waiting(id) || self.leave(level, id) {
             Ok(vec![Reply::done("You left the arena")])
         } else {
             Err(Reply::failed("You are not in the arena"))
-        }
-    }
-
-    fn started(&mut self, level: &mut Control<'_, Self>) {
-        level.set_combat(Combat::default());
-        let arena = self.arena;
-        let kept = level.keep_loaded(arena.zone(), move |_, level| {
-            if let Err(error) = arena.build(level) {
-                level.broadcast(error.to_string());
-            }
-        });
-        if let Err(error) = kept {
-            level.broadcast(error.to_string());
         }
     }
 
@@ -206,6 +244,7 @@ impl Module for Bots {
     }
 
     fn left(&mut self, level: &mut Control<'_, Self>, id: PlayerId, _: &PlayerProfile) {
+        self.stop_waiting(id);
         self.dismiss_rival(level, id);
         self.known.remove(&id);
     }

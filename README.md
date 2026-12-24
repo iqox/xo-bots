@@ -29,34 +29,31 @@ It only presses keys, moves the camera, and clicks, like a player: `xo` moves it
 
 ## Using It
 
-Copy this folder into `modules`, in the folder of [`xo`](https://github.com/iqox/xo), and start the server as always:
+Copy this folder into `modules`, in the folder of [`xo`](https://github.com/iqox/xo):
 
 ```sh
 git clone https://github.com/iqox/xo-bots modules/xo-bots
-cargo run --release
 ```
 
-It works in the main world. To put it in another one, write its name in `xo.toml`:
+Write its name in `modules.toml`, next to `xo.toml`, and start the server with `cargo run --release`:
 
 ```toml
-[[worlds]]
-name = "arena"
 modules = ["xo-bots"]
 ```
 
-A server of your own can install it in its code, with `Modules::default().with(Bots::default)`.
+It works in every world. The first `/bots` in a world builds its arena and turns on combat there.
 
-`Bots::default` builds the arena far from spawn, at `10000, 100, 10000`. It replaces the blocks that are there. Choose another place with `Bots::at(Arena::at([x, y, z]))`, where `y` is the height of the feet.
+The arena is far from spawn, at `10000, 100, 10000`. It replaces the blocks that are there. Choose another place with `Bots::at(Arena::at([x, y, z]))`, where `y` is the height of the feet.
 
 ## Limits
 
-- The module turns on combat for its whole world, because each world has a single set of combat rules. Players outside the arena can hurt each other unless another module prevents it.
-- All players share one arena.
+- The first `/bots` turns on combat for that whole world, because each world has a single set of combat rules. Players outside the arena can hurt each other unless another module prevents it.
+- All players in a world share one arena.
 - Vantorio has a single level, and forgets what it learned when its player disconnects.
 
 ## Development
 
-Run these in `modules/xo-bots`. `cargo run --release --example server` starts a server that only has this module.
+Run these in `modules/xo-bots`:
 
 ```sh
 cargo fmt --check

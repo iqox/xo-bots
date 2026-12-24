@@ -13,5 +13,4 @@ rust-version = "1.100"
 xo-server = { path = "../../crates/server" }
 
 [dev-dependencies]
-tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 xo-testing = { path = "../../crates/testing" }
