@@ -29,34 +29,34 @@ It only presses keys, moves the camera, and clicks, like a player: `xo` moves it
 
 ## Using It
 
-`xo-bots` needs Rust 1.100 or newer and a copy of `xo` in a folder next to this one:
-
-```text
-xo/
-xo-bots/
-```
-
-Run a server that only has this module:
+Copy this folder into `modules`, in the folder of [`xo`](https://github.com/iqox/xo), and start the server as always:
 
 ```sh
-cargo run --release --example server
+git clone https://github.com/iqox/xo-bots modules/xo-bots
+cargo run --release
 ```
 
-To add it to your own server, install it with the other modules:
+It works in the main world. To put it in another one, write its name in `xo.toml`:
 
-```rust
-xo_server::run(Modules::default().with(Bots::default)).await
+```toml
+[[worlds]]
+name = "arena"
+modules = ["xo-bots"]
 ```
+
+A server of your own can install it in its code, with `Modules::default().with(Bots::default)`.
 
 `Bots::default` builds the arena far from spawn, at `10000, 100, 10000`. It replaces the blocks that are there. Choose another place with `Bots::at(Arena::at([x, y, z]))`, where `y` is the height of the feet.
 
 ## Limits
 
-- The module turns on combat for the whole server, because `xo` has a single set of combat rules. Players outside the arena can hurt each other unless another module prevents it.
+- The module turns on combat for its whole world, because each world has a single set of combat rules. Players outside the arena can hurt each other unless another module prevents it.
 - All players share one arena.
 - Vantorio has a single level, and forgets what it learned when its player disconnects.
 
 ## Development
+
+Run these in `modules/xo-bots`. `cargo run --release --example server` starts a server that only has this module.
 
 ```sh
 cargo fmt --check

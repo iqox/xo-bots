@@ -10,8 +10,8 @@ edition = "2024"
 rust-version = "1.100"
 
 [dependencies]
-xo-server = { path = "../xo/crates/server" }
+xo-server = { path = "../../crates/server" }
 
 [dev-dependencies]
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
-xo-testing = { path = "../xo/crates/testing" }
+xo-testing = { path = "../../crates/testing" }
