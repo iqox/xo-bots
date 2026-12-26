@@ -2644,6 +2644,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "xo-gameplay"
+version = "0.0.1"
+dependencies = [
+ "serde",
+ "xo-player",
+ "xo-protocol",
+ "xo-world",
+]
+
+[[package]]
 name = "xo-leveldb"
 version = "0.0.1"
 dependencies = [
@@ -2664,11 +2674,15 @@ dependencies = [
 name = "xo-nethernet"
 version = "0.0.1"
 dependencies = [
+ "aes",
  "base64 0.22.1",
  "bytes",
+ "hmac",
  "p384",
  "serde",
  "serde_json",
+ "sha2",
+ "socket2",
  "str0m",
  "thiserror",
  "tokio",
@@ -2677,16 +2691,32 @@ dependencies = [
 ]
 
 [[package]]
+name = "xo-pack"
+version = "0.0.1"
+dependencies = [
+ "bytes",
+ "flate2",
+ "serde",
+ "serde_json",
+ "sha2",
+ "thiserror",
+ "xo-protocol",
+]
+
+[[package]]
 name = "xo-player"
 version = "0.0.1"
 dependencies = [
  "bytes",
+ "serde",
  "serde_json",
  "thiserror",
+ "toml",
  "xo-binary",
  "xo-command",
  "xo-config",
  "xo-nbt",
+ "xo-pack",
  "xo-protocol",
  "xo-world",
 ]
@@ -2729,13 +2759,16 @@ version = "0.0.1"
 dependencies = [
  "bytes",
  "getrandom 0.3.4",
+ "time",
  "tokio",
  "tracing",
  "tracing-subscriber",
  "xo-auth",
  "xo-command",
  "xo-config",
+ "xo-gameplay",
  "xo-nethernet",
+ "xo-pack",
  "xo-player",
  "xo-protocol",
  "xo-raknet",
@@ -2752,8 +2785,10 @@ dependencies = [
  "serde_json",
  "thiserror",
  "xo-binary",
+ "xo-config",
  "xo-leveldb",
  "xo-nbt",
+ "xo-player",
  "xo-protocol",
  "xo-world",
 ]
@@ -2762,6 +2797,7 @@ dependencies = [
 name = "xo-testing"
 version = "0.0.1"
 dependencies = [
+ "flate2",
  "serde_json",
  "thiserror",
  "xo-command",

@@ -3,8 +3,8 @@ use std::sync::Arc;
 
 use xo_server::api::{
     Access, Argument, BlockBreak, BlockPlacement, Call, Caller, Combat, Command, Control, Damage,
-    Death, Decision, EditError, GameMode, ItemStack, Level, Module, Parameter, ParameterKind,
-    PlayerControl, PlayerId, PlayerProfile, PlayerView, Reply, Skin, Terrain,
+    Death, Decision, EditError, GameMode, Hunger, ItemStack, Level, Module, Parameter,
+    ParameterKind, PlayerId, PlayerProfile, PlayerView, Reply, Skin, Terrain,
 };
 
 use crate::arena::Arena;
@@ -100,6 +100,7 @@ impl Bots {
         if let Some(mut player) = level.player(id) {
             player.keep_state();
             player.set_game_mode(GameMode::Adventure);
+            player.set_hunger(Hunger::default()).pause_hunger(true);
             player.teleport(self.arena.entrance());
         }
         mode.dress(level, id);
@@ -141,8 +142,9 @@ impl Bots {
     fn leave(&mut self, level: &mut Control<'_, Self>, id: PlayerId) -> bool {
         let was_playing = level.data(id).and_then(Option::take).is_some();
         self.dismiss_rival(level, id);
-        if was_playing {
-            level.player(id).as_mut().map(PlayerControl::restore_state);
+        if was_playing && let Some(mut player) = level.player(id) {
+            player.pause_hunger(false);
+            player.restore_state();
         }
         was_playing
     }

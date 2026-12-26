@@ -37,8 +37,8 @@ fn held(server: &TestServer, id: PlayerId) -> Option<u16> {
 #[test]
 fn the_arena_is_built_when_someone_practices() {
     let (mut server, ana, luis) = server();
-    let wall = |server: &TestServer| server.block_at([175, 100, 175]);
-    assert_ne!(wall(&server), Some("minecraft:stone_bricks"));
+    let wall = [175, 100, 175];
+    assert_ne!(server.block_at(wall), Some("minecraft:stone_bricks"));
     server.run(luis, "/bots sumo");
     assert_eq!(server.run(luis, "/bots leave"), ["You left the arena"]);
     enter(&mut server, ana, "sumo");
