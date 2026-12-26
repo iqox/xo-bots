@@ -29,7 +29,9 @@ It only presses keys, moves the camera, and clicks, like a player: `xo` moves it
 
 ## Using It
 
-Clone this repository into `modules`, in the folder of [`xo`](https://github.com/iqox/xo), and build it:
+Download `xo_bots.wasm` from the [latest release](https://github.com/iqox/xo-bots/releases/latest) into the `plugins` folder of your [`xo`](https://github.com/iqox/xo) server, next to `xo.toml`. Start the server, or run `/reload` if it is already open.
+
+To build it yourself, clone this repository into `modules`, in the folder of `xo`:
 
 ```sh
 rustup target add wasm32-wasip1
@@ -37,7 +39,7 @@ git clone https://github.com/iqox/xo-bots modules/xo-bots
 cargo build --release --target wasm32-wasip1 --manifest-path modules/xo-bots/Cargo.toml
 ```
 
-Copy `modules/xo-bots/target/wasm32-wasip1/release/xo_bots.wasm` into the `plugins` folder, next to `xo.toml`, and start the server, or run `/reload` if it is already open.
+The plugin is `modules/xo-bots/target/wasm32-wasip1/release/xo_bots.wasm`.
 
 It works in every world. The first `/bots` in a world builds its arena and turns on combat there.
 
