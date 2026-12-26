@@ -1,10 +1,10 @@
-use xo_server::api::{Control, Damage, Enchantment, ItemStack, Module, PlayerId};
+use xo::{Answer, Armour, Item, Player};
 
-const ARMOUR: [&str; 4] = [
-    "diamond_helmet",
-    "diamond_chestplate",
-    "diamond_leggings",
-    "diamond_boots",
+const ARMOUR: [(Armour, &str); 4] = [
+    (Armour::Head, "diamond_helmet"),
+    (Armour::Chest, "diamond_chestplate"),
+    (Armour::Legs, "diamond_leggings"),
+    (Armour::Feet, "diamond_boots"),
 ];
 pub(crate) const MIDFIGHT_DAMAGE: f32 = 0.5;
 const FEATHER_FALLING: u8 = 4;
@@ -16,8 +16,6 @@ pub enum Mode {
 }
 
 impl Mode {
-    pub(crate) const NAMES: [&str; 2] = ["sumo", "midfight"];
-
     #[must_use]
     pub fn named(name: &str) -> Option<Self> {
         match name {
@@ -27,36 +25,36 @@ impl Mode {
         }
     }
 
-    pub(crate) fn apply(self, damage: &mut Damage) {
-        damage.is_critical = false;
-        damage.amount = match self {
+    pub(crate) fn apply(self, answer: Answer) -> Answer {
+        let amount = match self {
             Self::Sumo => 0.0,
             Self::Midfight => MIDFIGHT_DAMAGE,
         };
+        answer.without_critical().with_damage(amount)
     }
 
-    pub(crate) fn dress<M: Module>(self, level: &mut Control<'_, M>, id: PlayerId) {
-        let piece = |name| level.item(name, 1).map(ItemStack::unbreakable);
-        let (sword, armour) = match self {
+    pub(crate) fn dress(self, player: Player) {
+        player.clear_items();
+        player.clear_effects();
+        match self {
             Self::Sumo => {
-                let boots = piece("golden_boots");
-                let boots = boots
-                    .map(|boots| boots.enchanted(Enchantment::FeatherFalling, FEATHER_FALLING));
-                (None, [None, None, None, boots])
+                player.set_item(0, None);
+                let boots = Item::new("golden_boots")
+                    .unbreakable()
+                    .enchant("feather_falling", FEATHER_FALLING);
+                for piece in [Armour::Head, Armour::Chest, Armour::Legs] {
+                    player.set_armour(piece, None);
+                }
+                player.set_armour(Armour::Feet, boots);
             }
-            Self::Midfight => (piece("diamond_sword"), ARMOUR.map(piece)),
-        };
-        let Some(mut player) = level.player(id) else {
-            return;
-        };
-        player
-            .clear_items()
-            .clear_effects()
-            .set_item(0, sword)
-            .hold(0)
-            .heal(f32::MAX);
-        for (slot, item) in armour.into_iter().enumerate() {
-            player.set_armour(slot, item);
+            Self::Midfight => {
+                player.set_item(0, Item::new("diamond_sword").unbreakable());
+                for (piece, name) in ARMOUR {
+                    player.set_armour(piece, Item::new(name).unbreakable());
+                }
+            }
         }
+        player.hold(0);
+        player.heal(f32::MAX);
     }
 }

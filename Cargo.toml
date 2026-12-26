@@ -9,8 +9,23 @@ repository = "https://github.com/iqox/xo-bots"
 edition = "2024"
 rust-version = "1.100"
 
+[lib]
+name = "xo_bots"
+crate-type = ["cdylib", "rlib"]
+
 [dependencies]
-xo-server = { path = "../../crates/server" }
+xo = { package = "xo-plugin", path = "../../crates/plugin" }
 
 [dev-dependencies]
+xo-player = { path = "../../crates/player" }
+xo-plugins = { path = "../../crates/plugins" }
+xo-protocol = { path = "../../crates/protocol" }
 xo-testing = { path = "../../crates/testing" }
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+panic = "abort"
+
+[workspace]

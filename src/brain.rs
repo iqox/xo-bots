@@ -17,7 +17,7 @@ mod style;
 mod tricks;
 mod walls;
 
-use xo_server::api::Steering;
+use xo::Steering;
 
 use self::clicks::Clicks;
 use self::combos::Combos;

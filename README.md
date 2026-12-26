@@ -1,16 +1,16 @@
 # xo-bots
 
-A practice arena for [`xo`](https://github.com/iqox/xo) servers, written as a module.
+A practice arena for [`xo`](https://github.com/iqox/xo) servers, written as a WebAssembly plugin.
 
 ## What It Does
 
-- Builds a walled arena of 49 by 49 blocks when the server starts, and keeps it loaded.
+- Builds a walled arena of 49 by 49 blocks the first time someone uses `/bots`.
 - Adds the command `/bots`, which anyone may use:
   - `/bots sumo` enters with golden boots and no weapon. Hits push without damage.
   - `/bots midfight` enters with a diamond sword and diamond armour. Each hit takes a quarter of a heart.
   - `/bots leave` returns the player to where they were, with their own items.
 - Has no critical hits. Whoever loses all their health returns to their side at once, without a death screen, and both players get their kit and health back.
-- Gives each player a rival with the name Vantorio above the head and in the chat (`Bot` in the player list), controlled by the module. It fights with nobody else, and leaves with its player.
+- Gives each player a rival with the name Vantorio above the head and in the chat (`Bot` in the player list), controlled by the plugin. It fights with nobody else, and leaves with its player.
 - Lets players hurt each other only when they practice the same mode, and stops them from breaking, placing, or dropping anything.
 
 ## How Vantorio Plays
@@ -29,25 +29,23 @@ It only presses keys, moves the camera, and clicks, like a player: `xo` moves it
 
 ## Using It
 
-Copy this folder into `modules`, in the folder of [`xo`](https://github.com/iqox/xo):
+Clone this repository into `modules`, in the folder of [`xo`](https://github.com/iqox/xo), and build it:
 
 ```sh
+rustup target add wasm32-wasip1
 git clone https://github.com/iqox/xo-bots modules/xo-bots
+cargo build --release --target wasm32-wasip1 --manifest-path modules/xo-bots/Cargo.toml
 ```
 
-Write its name in `modules.toml`, next to `xo.toml`, and start the server with `cargo run --release`:
-
-```toml
-modules = ["xo-bots"]
-```
+Copy `modules/xo-bots/target/wasm32-wasip1/release/xo_bots.wasm` into the `plugins` folder, next to `xo.toml`, and start the server, or run `/reload` if it is already open.
 
 It works in every world. The first `/bots` in a world builds its arena and turns on combat there.
 
-The arena is far from spawn, at `10000, 100, 10000`. It replaces the blocks that are there. Choose another place with `Bots::at(Arena::at([x, y, z]))`, where `y` is the height of the feet.
+The arena is far from spawn, at `10000, 100, 10000`. It replaces the blocks that are there. To choose another place, change `Arena::default` in `src/arena.rs`, where `y` is the height of the feet.
 
 ## Limits
 
-- The first `/bots` turns on combat for that whole world, because each world has a single set of combat rules. Players outside the arena can hurt each other unless another module prevents it.
+- The first `/bots` turns on combat for that whole world, because each world has a single set of combat rules. Players outside the arena can hurt each other unless another plugin prevents it.
 - All players in a world share one arena.
 - Vantorio has a single level, and forgets what it learned when its player disconnects.
 
