@@ -29,7 +29,7 @@ It only presses keys, moves the camera, and clicks, like a player: `xo` moves it
 
 ## Using It
 
-Download `xo_bots.wasm` from the [latest release](https://github.com/iqox/xo-bots/releases/latest) into the `plugins` folder of your `xo` server, next to `xo.toml`. It needs [`xo` v0.0.1](https://github.com/iqox/xo/releases) or newer. Start the server, or run `/reload` if it is already open.
+Download `xo_bots.wasm` from the [latest release](https://github.com/iqox/xo-bots/releases/latest) into the `plugins` folder of your `xo` server, next to `config.toml`. It needs [`xo` v0.3.0](https://github.com/iqox/xo/releases) or newer. Start the server, or run `/reload` if it is already open.
 
 To build it yourself, clone this repository into `modules`, in the folder of `xo`:
 
