@@ -16,15 +16,6 @@ pub enum Mode {
 }
 
 impl Mode {
-    #[must_use]
-    pub fn named(name: &str) -> Option<Self> {
-        match name {
-            "sumo" => Some(Self::Sumo),
-            "midfight" => Some(Self::Midfight),
-            _ => None,
-        }
-    }
-
     pub(crate) fn apply(self, answer: Answer) -> Answer {
         let amount = match self {
             Self::Sumo => 0.0,

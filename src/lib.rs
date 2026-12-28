@@ -16,7 +16,6 @@ pub use crate::mode::Mode;
 use crate::arena::Arena;
 use crate::rival::{Rival, spawn};
 
-const LEAVE: &str = "leave";
 const FULL_FOOD: u8 = 20;
 
 #[derive(Default)]
@@ -39,19 +38,28 @@ struct Bots {
     known: BTreeMap<Player, Brain>,
 }
 
+#[derive(Choice)]
+enum Order {
+    Sumo,
+    Midfight,
+    Leave,
+}
+
 #[command("Enters or leaves the practice arena")]
-fn bots(player: Player, order: String, game: &mut Bots) -> Result<String, &'static str> {
-    if let Some(mode) = Mode::named(&order) {
-        admit(game, player, mode);
-        return Ok(format!("You are practicing {order}"));
-    }
-    if order != LEAVE {
-        return Err("Choose sumo, midfight, or leave");
-    }
-    if stop_waiting(game, player) || leave_arena(game, player) {
-        Ok("You left the arena".to_owned())
-    } else {
-        Err("You are not in the arena")
+fn bots(player: Player, order: Order, game: &mut Bots) -> Result<&'static str, &'static str> {
+    match order {
+        Order::Sumo => {
+            admit(game, player, Mode::Sumo);
+            Ok("You are practicing sumo")
+        }
+        Order::Midfight => {
+            admit(game, player, Mode::Midfight);
+            Ok("You are practicing midfight")
+        }
+        Order::Leave if stop_waiting(game, player) || leave_arena(game, player) => {
+            Ok("You left the arena")
+        }
+        Order::Leave => Err("You are not in the arena"),
     }
 }
 

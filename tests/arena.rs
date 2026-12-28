@@ -77,7 +77,7 @@ fn the_arena_is_built_when_someone_practices() {
     assert_ne!(server.block_at(wall), Some("minecraft:stone_bricks"));
     assert_eq!(
         server.run(luis, "/bots other"),
-        ["Choose sumo, midfight, or leave"]
+        ["%commands.generic.syntax|/bots |other|"]
     );
     server.run(luis, "/bots sumo");
     assert_eq!(server.run(luis, "/bots leave"), ["You left the arena"]);
